@@ -100,24 +100,15 @@ cron.schedule(
           //   split_data_list: [
           //     {
           //       splitAmount: vendorPayoutGross,
-          //       subAccId: sub_account_id1,
-          //     },
-          //     {
-          //       splitAmount: vendorPayoutGross,
-          //       subAccId: sub_account_id2,
+          //       subAccId: sub_account_id,
           //     },
           //   ],
           // };
 
           const subAcc1Amount = (vendorPayoutGross * 2) / 3;
           const subAcc2Amount = vendorPayoutGross / 3;
-
-          // const subAcc1Amount = Number(
-          //   ((vendorPayoutGross * 2) / 3).toFixed(2),
-          // );
-          // const subAcc2Amount = Number(
-          //   (vendorPayoutGross - subAcc1Amount).toFixed(2),
-          // );
+          const sub_account1_amount = (vendorPayoutNet * 2) / 3;
+          const sub_account2_amount = vendorPayoutNet / 3;
 
           const payload = {
             reference_no: payment_id,
@@ -231,8 +222,8 @@ cron.schedule(
                   sub_account_id2,
                   merchantCommissionNet,
                   vendorPayoutNet,
-                  subAcc1Amount,
-                  subAcc2Amount,
+                  sub_account1_amount,
+                  sub_account2_amount,
                   ccAvenueFee,
                   taxOnTransaction,
                   "SUCCESS",

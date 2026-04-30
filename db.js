@@ -4,7 +4,7 @@ const db = mysql.createPool({
   host: "localhost",
   user: "root",
   password: "",
-  database: "yasla_payment_gateway",  
+  database: "payment_gateway",  
 });
 
 
