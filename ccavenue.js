@@ -14,6 +14,11 @@ const CCAVENUE_CONFIG = {
   payment_url: process.env.CCAVENUE_PAYMENT_URL,
 };
 
+// "live" for the secure.ccavenue.com URL, otherwise "test"
+const ENVIRONMENT = CCAVENUE_CONFIG.payment_url.includes("secure.ccavenue.com")
+  ? "live"
+  : "test";
+
 const generateOrderId = () => {
   const now = new Date();
 
@@ -38,7 +43,7 @@ router.post("/ccavenue/create-order", async (req, res) => {
       orderMeta,
       customerName,
       salonName,
-      appointment_id
+      appointment_id,
     } = req.body;
     // console.log("Order Data=", req.body);
 
@@ -55,10 +60,10 @@ router.post("/ccavenue/create-order", async (req, res) => {
         currency,
         "CREATED",
         "PENDING",
-        "test",
+        ENVIRONMENT,
         customerName, // add this variable
         salonName, // add this variable
-        appointment_id
+        appointment_id,
       ],
     );
 
@@ -87,13 +92,16 @@ router.post("/ccavenue/create-order", async (req, res) => {
       delivery_tel: shippingAddress.phone,
       merchant_param1: orderMeta.userId,
       merchant_param2: "ecommerce_order",
-      merchant_param3: JSON.stringify({ ...orderMeta, environment: "test" }),
+      merchant_param3: JSON.stringify({
+        ...orderMeta,
+        environment: ENVIRONMENT,
+      }),
     };
 
     res.json({
       redirectUrl: process.env.REDIRECT_URL,
       paymentData,
-      environment: "test",
+            environment: ENVIRONMENT,
     });
   } catch (err) {
     console.error(err);
@@ -157,12 +165,12 @@ router.post("/ccavResponseHandler", async (req, res) => {
     if (order_status === "Success") {
       await db.execute(
         `UPDATE transactions SET status=?, payment_id=?, environment=? WHERE order_id=?`,
-        ["SUCCESS", tracking_id, "test", order_id],
+        ["SUCCESS", tracking_id, ENVIRONMENT, order_id],
       );
     } else {
       await db.execute(
         `UPDATE transactions SET status=?, environment=? WHERE order_id=?`,
-        ["FAILED", "test", order_id],
+        ["FAILED", ENVIRONMENT, order_id],
       );
     }
 
